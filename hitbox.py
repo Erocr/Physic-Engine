@@ -1,5 +1,6 @@
 from vec import *
 import pygame as pg
+from math import pi
 
 
 class Hitbox:
@@ -10,7 +11,10 @@ class Hitbox:
         self.speed = Vec(0, 0)
         self.angular_speed = 0
         self.mass = 1
-        self.mass_moment_inertia = 1
+        self.inertia = 1  # The mass for the rotation
+
+    def get_center(self) -> Vec:
+        pass
 
     def move(self, v):
         pass
@@ -28,11 +32,15 @@ class Hitbox:
         if self.mass > 0:
             self.speed += moment / self.mass
 
+    def angular_impulse(self, rotation_speed):
+        if self.inertia > 0:
+            self.angular_speed += rotation_speed / self.inertia
+
     def step(self):
         if self.mass > 0:
             self.speed += self.force / self.mass
-        if self.mass_moment_inertia > 0:
-            self.angular_speed += self.angular_force / self.mass_moment_inertia
+        if self.inertia > 0:
+            self.angular_speed += self.angular_force / self.inertia
         self.move(self.speed)
         self.rotate(self.angular_speed)
         self.force = Vec(0, 0)
@@ -47,6 +55,11 @@ class CircularHitbox(Hitbox):
         super().__init__()
         self.pos = pos
         self.radius = radius
+        self.mass = self.radius * self.radius * pi
+        self.inertia = 0.5 * self.mass * self.radius**2
+
+    def get_center(self):
+        return self.pos
 
     def move(self, v):
         self.pos += v
@@ -58,9 +71,11 @@ class CircularHitbox(Hitbox):
 class BoxHitbox(Hitbox):
     def __init__(self, pos: Vec, size: Vec, angle):
         super().__init__()
-        self.pos = pos
+        self.pos = pos + size.rotate(angle)/2
         self.size = size
         self.angle = angle
+        self.mass = size.x * size.y
+        self.inertia = 1/12 * self.mass * (self.size.y**2 + self.size.x**2)
 
     def move(self, v):
         self.pos += v
@@ -69,10 +84,13 @@ class BoxHitbox(Hitbox):
         self.angle += angle
 
     def get_points(self):
-        return [self.pos,
-                self.pos + self.size.only_x().rotate(self.angle),
-                self.pos + self.size.rotate(self.angle),
-                self.pos + self.size.only_y().rotate(self.angle)]
+        return [self.pos - self.size.rotate(self.angle)/2,
+                self.pos + (self.size*Vec(1, -1)).rotate(self.angle)/2,
+                self.pos + self.size.rotate(self.angle)/2,
+                self.pos + (self.size*Vec(-1, 1)).rotate(self.angle)/2]
+
+    def get_center(self):
+        return self.pos + self.size.rotate(self.angle)/2
 
     def draw(self, screen):
         p1, p2, p3, p4 = self.get_points()
@@ -94,6 +112,9 @@ class PolygonHitbox(Hitbox):
 
     def get_points(self):
         return [point + self.pos for point in self.points]
+
+    def get_center(self):
+        return self.pos
 
     def rotate(self, angle):
         for i in range(len(self.points)):

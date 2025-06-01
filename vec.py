@@ -18,7 +18,12 @@ class Vec:
         return self + (-other)
 
     def __mul__(self, other):
+        if isinstance(other, Vec):
+            return Vec(self.x * other.x, self.y * other.y)
         return Vec(self.x * other, self.y * other)
+
+    def __rmul__(self, other):
+        return self * other
 
     def __truediv__(self, other):
         return self * (1/other)
@@ -37,6 +42,13 @@ class Vec:
 
     def normalize(self):
         return self / self.norme()
+
+    def normalize_safe(self):
+        n = self.norme()
+        if n == 0:
+            return Vec(0, 0)
+        else:
+            return self / n
 
     """ syntactic sugar                                           """
 
@@ -87,6 +99,10 @@ class Vec:
 
 def dot(v1, v2):
     return v1.x*v2.x + v1.y*v2.y
+
+
+def cross(v1, v2):
+    return v1.x * v2.y - v1.y * v2.x
 
 
 def dist(v1, v2):

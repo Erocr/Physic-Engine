@@ -8,7 +8,7 @@ from math import pi
 view = View()
 inputs = Inputs()
 physics = PhysicsEngine()
-player = BoxHitbox(Vec(40, 40), Vec(20, 20), 0)
+player = BoxHitbox(Vec(400, 400), Vec(20, 20), 0.1)
 # c = Vec(40, 40)
 #player = PolygonHitbox([c + Vec(0, 15),
 #                        c + Vec(10, 0),
@@ -16,17 +16,20 @@ player = BoxHitbox(Vec(40, 40), Vec(20, 20), 0)
 physics.add_hitbox(player)
 
 
-for i in range(10):
+
+for i in range(0):
     physics.add_hitbox(CircularHitbox(Vec(random.randint(0, view.SCREEN_SIZE.x),
                                           random.randint(0, view.SCREEN_SIZE.y)),
                                       random.randint(10, 40)))
-for i in range(10):
+
+for i in range(0):
     physics.add_hitbox(BoxHitbox(Vec(random.randint(0, view.SCREEN_SIZE.x),
                                      random.randint(0, view.SCREEN_SIZE.y)),
                                  Vec(random.randint(10, 40),
                                      random.randint(10, 40)),
                                  random.random()*pi/2))
-for i in range(10):
+
+for i in range(0):
     c = Vec(random.randint(0, view.SCREEN_SIZE.x), random.randint(0, view.SCREEN_SIZE.y))
     physics.add_hitbox(PolygonHitbox([
         c + Vec(0, 15),
@@ -53,15 +56,15 @@ while not inputs.quit:
     start = time.time()
     inputs.watch_inputs()
     if inputs.holding(pg.K_z):
-        player.add_force(Vec(0, -0.5))
+        player.add_force(Vec(0, -0.5) * player.mass)
     if inputs.holding(pg.K_s):
-        player.add_force(Vec(0, 0.5))
+        player.add_force(Vec(0, 0.5) * player.mass)
     if inputs.holding(pg.K_d):
-        player.add_force(Vec(0.5, 0))
+        player.add_force(Vec(0.5, 0) * player.mass)
     if inputs.holding(pg.K_q):
-        player.add_force(Vec(-0.5, 0))
+        player.add_force(Vec(-0.5, 0) * player.mass)
 
-    physics.step()
+    physics.step(view)
 
     view.draw_hitboxes(physics.movables + physics.fixes)
     view.finalize()
